@@ -24,10 +24,15 @@ light purple background.
 
 Requires Chrome 102 or later. There is no build step.
 
-1. Clone or download this repository.
+1. Download the zip from the latest release and unzip it into a folder you will
+   keep. Or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the repository folder.
+3. Click **Load unpacked** and select the folder that contains
+   `manifest.json`.
 4. Open the extension's popup and click **Manage rules**.
+
+To update, replace the files in the same folder, then click **Reload** on the
+extension in `chrome://extensions`. Using the same folder keeps your rules.
 
 ## Example
 
@@ -117,5 +122,9 @@ Tests need Node.js 22 or later and have no dependencies. They cover the pure
 functions in `src/core/`. The code that touches pages is in `src/content/`, and
 `src/background.js` keeps script registrations and site access in sync with the
 rules.
+
+To release a version, set the same version in `manifest.json` and
+`package.json`, commit, then push a matching tag such as `v0.1.0`. A GitHub
+workflow runs the tests and publishes a zip on the Releases page.
 
 Use placeholder URLs in code, tests and docs. Never commit real internal ones.

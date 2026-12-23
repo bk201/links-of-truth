@@ -1,0 +1,49 @@
+# Publishes the extension as a zip on a GitHub Release when a version tag, such
+# as v0.1.0, is pushed. The tag must match the version in manifest.json.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Check that versions match the tag
+        run: |
+          for file in manifest.json package.json; do
+            version=$(jq -r .version "$file")
+            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error file=$file::Version is $version, but the tag is $GITHUB_REF_NAME"
+              exit 1
+            fi
+          done
+
+      - name: Test
+        run: npm test
+
+      # Only committed files that the extension needs, with manifest.json at the top.
+      - name: Pack
+        run: git archive --format=zip --output="links-of-truth-$GITHUB_REF_NAME.zip" HEAD manifest.json icons src
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "links-of-truth-$GITHUB_REF_NAME.zip" \
+            --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
