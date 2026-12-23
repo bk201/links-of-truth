@@ -3,6 +3,23 @@
 A Chrome extension that turns text patterns into clickable links on the domains
 you choose. Links are added only in your browser; nobody else sees them.
 
+## Showcase
+
+These screenshots use a demo page and placeholder tickets.
+
+**Comments:** IDs in text and code become links, with a dashed underline and a
+light purple background.
+
+<img src="docs/comment.png" width="620" alt="A comment in which SURE-1234 and SURE-1240 are links, including one inside a code block">
+
+**Buttons:** the text stays clickable as before, and a link icon appears next to it.
+
+<img src="docs/button.png" width="380" alt="A Ticket field showing SURE-1251 followed by a small link icon">
+
+**Popup:** click the extension icon to list the links on the page.
+
+<img src="docs/popup.png" width="328" alt="The popup, listing three links with their addresses and how often each appears">
+
 ## Install
 
 Requires Chrome 102 or later. There is no build step.
