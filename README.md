@@ -40,6 +40,9 @@ Save the rule, allow access when Chrome asks, and refresh any open GitHub tabs.
 Added links have a dashed underline and a light purple background, so you can
 tell them from the page's own. Hovering shows "Added by Links of Truth".
 
+Text inside a button, such as an editable project field on GitHub, stays as it
+is so that clicking it still works. A small link icon appears after it instead.
+
 Changes apply to newly loaded pages, so refresh open tabs after making one.
 
 The popup switches links on or off for the current hostname.

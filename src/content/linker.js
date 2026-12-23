@@ -15,12 +15,24 @@
   const LOT = (globalThis.LinksOfTruth ??= {});
 
   const SKIP = [
-    'head', 'a', 'button', 'input', 'textarea', 'select', 'option', 'datalist',
+    'head', 'a', 'input', 'textarea', 'select', 'option', 'datalist',
     'script', 'style', 'noscript', 'template', 'iframe', 'object', 'svg', 'math',
     '[contenteditable]:not([contenteditable="false" i])',
-    '[role="button"]', '[role="link"]', '[role="textbox"]', '[role="menuitem"]',
+    '[role="link"]', '[role="textbox"]', '[role="menuitem"]',
     '[role="option"]', '[role="tab"]',
   ].join(',');
+
+  // Text in these stays as it is, so that clicking it still works the button.
+  // Matches get a separate link icon after the text instead.
+  const BUTTON = 'button,[role="button"]';
+
+  const ICON_PATH = 'M4.5 2.5h-2v7h7v-2M7 1.5h3.5V5M10.5 1.5 5.5 6.5';
+
+  // Events that would otherwise also reach the button around a link icon.
+  const PRESS_EVENTS = [
+    'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend',
+    'click', 'auxclick', 'dblclick', 'keydown', 'keyup',
+  ];
 
   const CHUNK_MS = 8;
 
@@ -117,6 +129,13 @@
       const matches = LOT.findMatches(full, this.rules);
       if (!matches.length) return;
 
+      if (node.parentElement.closest(BUTTON)) {
+        const icons = matches.map(({ text, url }) => this.createIcon(text, url)).filter(Boolean);
+        node.after(...icons);
+        this.records.set(node, { full, head: full, added: icons });
+        return;
+      }
+
       const added = [];
       matches.forEach(({ end, text, url }, i) => {
         added.push(this.createLink(text, url) ?? this.createText(text));
@@ -136,7 +155,45 @@
       return text;
     }
 
+    /** Returns a <span> showing text as a link, or null if the URL is not safe. */
     createLink(text, url) {
+      const link = this.createAnchor(url);
+      if (!link) return null;
+      link.title = 'Added by Links of Truth';
+      link.style.textDecoration = 'underline dashed';
+      link.style.textUnderlineOffset = '0.2em';
+      link.append(document.createElement('slot'));
+      return this.createHost(link, this.createText(text));
+    }
+
+    /** Returns an otherwise empty <span> showing a link icon, or null. */
+    createIcon(text, url) {
+      const link = this.createAnchor(url);
+      if (!link) return null;
+      link.title = `Open ${text} (added by Links of Truth)`;
+      link.setAttribute('aria-label', `Open ${text}`);
+      Object.assign(link.style, {
+        display: 'inline-block', marginLeft: '4px', padding: '2px', lineHeight: '0',
+        verticalAlign: 'middle', cursor: 'pointer',
+      });
+      // Drawn rather than typed, so that it never ends up in copied text.
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const attributes = {
+        viewBox: '0 0 12 12', width: 12, height: 12, 'aria-hidden': true,
+        fill: 'none', stroke: 'currentColor', 'stroke-width': 1.3,
+      };
+      for (const [name, value] of Object.entries(attributes)) svg.setAttribute(name, value);
+      path.setAttribute('d', ICON_PATH);
+      svg.append(path);
+      link.append(svg);
+      for (const type of PRESS_EVENTS) {
+        link.addEventListener(type, (event) => event.stopPropagation(), { passive: true });
+      }
+      return this.createHost(link);
+    }
+
+    createAnchor(url) {
       if (!LOT.isSafeUrl(url)) return null;
       const link = document.createElement('a');
       link.href = url;
@@ -146,18 +203,17 @@
       // This one is GitHub's link color; other sites get the browser default.
       link.style.color = 'var(--fgColor-accent, LinkText)';
       // Set our links apart from the page's own, without shifting any text.
-      // Keep in step with "#preview a" in options.css.
-      link.style.textDecoration = 'underline dashed';
-      link.style.textUnderlineOffset = '0.2em';
+      // Keep in step with "#preview a" in options.css. Titles must not contain
+      // the URL: a copied selection may include them.
       link.style.backgroundColor = 'rgba(130, 80, 223, 0.15)';
       link.style.borderRadius = '3px';
-      // No URL here: a copied selection may include this text.
-      link.title = 'Added by Links of Truth';
-      link.append(document.createElement('slot'));
+      return link;
+    }
 
+    createHost(link, ...content) {
       const host = document.createElement('span');
       host.dataset.linksOfTruth = '';
-      host.append(this.createText(text));
+      host.append(...content);
       host.attachShadow({ mode: 'closed' }).append(link);
       this.links.set(host, link);
       return host;
