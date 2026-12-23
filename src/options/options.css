@@ -83,6 +83,13 @@ textarea { resize: vertical; }
 [aria-invalid="true"] { border-color: var(--error) !important; }
 
 #preview { padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 44px; }
+/* Same look as on pages; see createLink in linker.js. */
+#preview a {
+  text-decoration: underline dashed;
+  text-underline-offset: 0.2em;
+  background: rgba(130, 80, 223, 0.15);
+  border-radius: 3px;
+}
 #preview-urls { padding-left: 18px; color: var(--muted); overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {

@@ -37,6 +37,9 @@ Save the rule, allow access when Chrome asks, and refresh any open GitHub tabs.
   too. A domain covers all of its ports, so ports are not accepted.
 - **Order:** if two rules match overlapping text, the one higher in the list wins.
 
+Added links have a dashed underline and a light purple background, so you can
+tell them from the page's own. Hovering shows "Added by Links of Truth".
+
 Changes apply to newly loaded pages, so refresh open tabs after making one.
 
 The popup switches links on or off for the current hostname.

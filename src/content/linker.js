@@ -145,6 +145,14 @@
       // Page styles don't reach the shadow root, but custom properties do.
       // This one is GitHub's link color; other sites get the browser default.
       link.style.color = 'var(--fgColor-accent, LinkText)';
+      // Set our links apart from the page's own, without shifting any text.
+      // Keep in step with "#preview a" in options.css.
+      link.style.textDecoration = 'underline dashed';
+      link.style.textUnderlineOffset = '0.2em';
+      link.style.backgroundColor = 'rgba(130, 80, 223, 0.15)';
+      link.style.borderRadius = '3px';
+      // No URL here: a copied selection may include this text.
+      link.title = 'Added by Links of Truth';
       link.append(document.createElement('slot'));
 
       const host = document.createElement('span');
