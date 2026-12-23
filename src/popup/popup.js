@@ -22,7 +22,7 @@ $('options').addEventListener('click', async () => {
   }
 
   const host = url.hostname;
-  const { rules, pausedHosts } = await LOT.loadState();
+  const { rules, pausedHosts, skippedPages } = await LOT.loadState();
   const active = LOT.rulesForHost(rules, host);
   $('host').textContent = host;
   if (!active.length) {
@@ -34,6 +34,9 @@ $('options').addEventListener('click', async () => {
   $('note').textContent = granted
     ? `${active.length} rule${active.length === 1 ? '' : 's'} for this site.`
     : 'Rules for this site need permission. Grant it in Manage rules.';
+  if (granted && LOT.isSkippedPage(url.href, skippedPages)) {
+    $('note').textContent = 'This page is in your skipped pages, so it has no links.';
+  }
   $('toggle').checked = !pausedHosts.includes(host);
   $('toggle-row').hidden = false;
   $('toggle').addEventListener('change', async () => {

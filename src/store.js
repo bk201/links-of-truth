@@ -3,10 +3,20 @@
   'use strict';
   const LOT = (globalThis.LinksOfTruth ??= {});
 
-  /** rules: ordered list of rules. pausedHosts: hostnames switched off in the popup. */
+  // Used until the user saves their own list, which may be empty. This project's
+  // own pages show example IDs that are not meant to be links.
+  const DEFAULT_SKIPPED_PAGES = ['https://github.com/bk201/links-of-truth'];
+
+  /**
+   * rules: ordered list of rules. pausedHosts: hostnames switched off in the
+   * popup. skippedPages: addresses where no links are added.
+   */
   async function loadState() {
-    const { rules = [], pausedHosts = [] } = await chrome.storage.local.get(['rules', 'pausedHosts']);
-    return { rules, pausedHosts };
+    return chrome.storage.local.get({
+      rules: [],
+      pausedHosts: [],
+      skippedPages: DEFAULT_SKIPPED_PAGES,
+    });
   }
 
   /** Applies change(rules) => newRules to the latest stored rules. */
@@ -21,5 +31,9 @@
     await chrome.storage.local.set({ pausedHosts: paused ? [...others, hostname] : others });
   }
 
-  Object.assign(LOT, { loadState, updateRules, setPaused });
+  async function setSkippedPages(skippedPages) {
+    await chrome.storage.local.set({ skippedPages });
+  }
+
+  Object.assign(LOT, { loadState, updateRules, setPaused, setSkippedPages });
 })();

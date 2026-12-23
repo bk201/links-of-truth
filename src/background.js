@@ -5,6 +5,7 @@ const LOT = globalThis.LinksOfTruth;
 const SCRIPT_ID = 'links-of-truth';
 const CONTENT_FILES = [
   'src/core/domains.js',
+  'src/core/pages.js',
   'src/core/matcher.js',
   'src/core/rules.js',
   'src/store.js',

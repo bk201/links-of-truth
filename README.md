@@ -47,9 +47,15 @@ Changes apply to newly loaded pages, so refresh open tabs after making one.
 
 The popup switches links on or off for the current hostname.
 
+To turn links off for part of a site, such as one repository, add its address
+under **Skipped pages**, e.g. `https://github.com/owner/repo`. This covers every
+page below it too. This project's own repository is in the list by default, and
+you can remove it.
+
 **Export** saves your rules as JSON. The file contains your URLs, so take care
 where you share it. **Import** adds rules after the existing ones and skips
-duplicates. If any rule in the file is invalid, nothing is imported.
+duplicates. If any rule in the file is invalid, nothing is imported. Skipped
+pages are not included in the file.
 
 ## Permissions
 

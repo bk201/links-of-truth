@@ -37,8 +37,12 @@
   const CHUNK_MS = 8;
 
   class Linker {
-    constructor(compiledRules) {
+    /** isSkipped(url) tells whether a page should have no links. */
+    constructor(compiledRules, isSkipped) {
       this.rules = compiledRules;
+      this.isSkipped = isSkipped;
+      this.url = null; // address that this.skipped was worked out for
+      this.skipped = false;
       this.records = new WeakMap(); // page text node -> { full, head, added }
       this.ownText = new WeakSet(); // text nodes created here
       this.links = new WeakMap(); // <span> in the page -> <a> in its shadow root
@@ -49,6 +53,9 @@
     }
 
     start(root) {
+      this.root = root;
+      this.url = location.href;
+      this.skipped = this.isSkipped(this.url);
       this.observer.observe(root, {
         subtree: true,
         childList: true,
@@ -57,10 +64,31 @@
         attributeFilter: ['contenteditable'],
       });
       root.ownerDocument.addEventListener('copy', () => this.hideLinksFromCopy(), true);
+      // Sites such as GitHub change the address without loading a new page.
+      navigation.addEventListener('currententrychange', () =>
+        this.handleMutations(this.observer.takeRecords())
+      );
       this.enqueue(root);
     }
 
+    /** Removes or restores links when the address enters or leaves a skipped page. */
+    checkAddress() {
+      if (location.href === this.url) return;
+      this.url = location.href;
+      const skipped = this.isSkipped(this.url);
+      if (skipped === this.skipped) return;
+      this.skipped = skipped;
+      if (skipped) {
+        this.roots.clear();
+        this.texts = [];
+        for (const text of textNodesIn(this.root)) this.unlink(text);
+      } else {
+        this.enqueue(this.root);
+      }
+    }
+
     enqueue(node) {
+      if (this.skipped) return;
       this.roots.add(node);
       if (this.scheduled) return;
       this.scheduled = true;
@@ -81,6 +109,7 @@
           for (const node of addedNodes) this.enqueue(node);
         }
       }
+      this.checkAddress();
       // Page code cannot run in between, so these are only our own changes.
       this.observer.takeRecords();
     }

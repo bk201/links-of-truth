@@ -187,6 +187,28 @@ $('add').addEventListener('click', () => openEditor(null));
 $('cancel').addEventListener('click', closeEditor);
 $('editor').addEventListener('input', renderPreview);
 
+// ---- Skipped pages ----
+
+function showSkippedPages(pages) {
+  $('skip').value = pages.join('\n');
+}
+
+$('skip-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const results = $('skip').value.split(/\s+/).filter(Boolean).map(LOT.parsePage);
+  const errors = results.filter((r) => !r.ok).map((r) => r.error);
+  $('skip-error').textContent = errors.join(' ');
+  $('skip').setAttribute('aria-invalid', String(errors.length > 0));
+  if (errors.length) {
+    $('skip').focus();
+    return;
+  }
+  const pages = [...new Set(results.map((r) => r.page))];
+  await LOT.setSkippedPages(pages);
+  showSkippedPages(pages);
+  showStatus(`Skipped pages saved. ${REFRESH}`);
+});
+
 // ---- Preview ----
 
 function renderPreview() {
@@ -256,3 +278,4 @@ chrome.storage.onChanged.addListener(render);
 chrome.permissions.onAdded.addListener(render);
 chrome.permissions.onRemoved.addListener(render);
 render();
+LOT.loadState().then((state) => showSkippedPages(state.skippedPages));

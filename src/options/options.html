@@ -57,6 +57,16 @@
       </div>
     </form>
 
+    <form id="skip-form" novalidate aria-labelledby="skip-heading">
+      <h2 id="skip-heading">Skipped pages</h2>
+      <label for="skip">Page addresses, one per line</label>
+      <textarea id="skip" class="mono" rows="3" spellcheck="false"
+        placeholder="https://github.com/owner/repo" aria-describedby="skip-error skip-hint"></textarea>
+      <p class="error" id="skip-error"></p>
+      <p class="hint" id="skip-hint">No links are added on these pages or any page below them.</p>
+      <button type="submit">Save skipped pages</button>
+    </form>
+
     <section aria-labelledby="preview-heading">
       <h2 id="preview-heading">Preview</h2>
       <label for="sample">Sample text</label>
@@ -68,6 +78,7 @@
   </main>
 
   <script src="../core/domains.js"></script>
+  <script src="../core/pages.js"></script>
   <script src="../core/matcher.js"></script>
   <script src="../core/rules.js"></script>
   <script src="../store.js"></script>
