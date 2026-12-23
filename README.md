@@ -1,0 +1,90 @@
+# Links of Truth
+
+A Chrome extension that turns text patterns into clickable links on the domains
+you choose. Links are added only in your browser; nobody else sees them.
+
+## Install
+
+Requires Chrome 102 or later. There is no build step.
+
+1. Clone or download this repository.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the repository folder.
+4. Open the extension's popup and click **Manage rules**.
+
+## Example
+
+This rule turns `SURE-1234` on GitHub into a link to
+`https://a.customize-link/SURE_1234`. The visible text stays `SURE-1234`.
+
+| Field         | Value                                |
+| ------------- | ------------------------------------ |
+| Name          | SURE tickets                         |
+| Regex pattern | `\bSURE-(\d+)\b`                     |
+| URL template  | `https://a.customize-link/SURE_{1}`  |
+| Domains       | `github.com`                         |
+
+Save the rule, allow access when Chrome asks, and refresh any open GitHub tabs.
+
+## Rules
+
+- **Pattern:** a case-sensitive JavaScript regex. It must not match empty text.
+- **URL template:** `{0}` is the full match, and `{1}`, `{2}`… are capture
+  groups. Inserted values are URL-encoded. The URL must use `http:` or
+  `https:`, and placeholders may appear only after the host.
+- **Domains:** `github.com` matches only that host. `*.example.com` matches
+  `example.com` and all of its subdomains. `localhost` and IPv4 addresses work
+  too. A domain covers all of its ports, so ports are not accepted.
+- **Order:** if two rules match overlapping text, the one higher in the list wins.
+
+Changes apply to newly loaded pages, so refresh open tabs after making one.
+
+The popup switches links on or off for the current hostname.
+
+**Export** saves your rules as JSON. The file contains your URLs, so take care
+where you share it. **Import** adds rules after the existing ones and skips
+duplicates. If any rule in the file is invalid, nothing is imported.
+
+## Permissions
+
+| Permission                 | Why                                                       |
+| -------------------------- | --------------------------------------------------------- |
+| `storage`                  | Keeps rules in `chrome.storage.local` on this computer.   |
+| `scripting`                | Runs the linking script on the domains you granted.       |
+| `activeTab`                | Lets the popup see which site you are on when you open it. |
+| `optional_host_permissions` | Lets the extension ask for a rule's domains.             |
+
+The extension has no site access when installed. It asks for a rule's domains
+when you save the rule. If you decline, the rule is kept and shown as "Needs
+permission", with a **Grant access** button. Access is given up when no rule
+uses a domain any more. Disabled rules keep their access.
+
+There are no analytics, network requests or remote code.
+
+Link addresses are kept out of the page's own HTML and out of text you copy.
+Otherwise, features such as GitHub's "Quote reply" could put your private URLs
+in a public comment.
+
+## Known limitations
+
+- Text that is already a link is skipped. GitHub often links titles in lists.
+- A match split across elements, for example by syntax highlighting, is not found.
+- Links work only on text that is on the page. Sites may load long files or
+  diffs as you scroll, and may cover code with a layer that blocks clicks.
+- Shadow DOM and iframes are not searched.
+- JavaScript cannot time out a regex. A pattern with nested repetition, such as
+  `(a+)+b`, can freeze a page.
+- A wildcard on a shared suffix, such as `*.co.uk`, is accepted but very broad.
+
+## Development
+
+```sh
+npm test
+```
+
+Tests need Node.js 22 or later and have no dependencies. They cover the pure
+functions in `src/core/`. The code that touches pages is in `src/content/`, and
+`src/background.js` keeps script registrations and site access in sync with the
+rules.
+
+Use placeholder URLs in code, tests and docs. Never commit real internal ones.

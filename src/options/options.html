@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Links of Truth: rules</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header>
+    <h1>Links of Truth</h1>
+    <div class="actions">
+      <button type="button" id="import">Import</button>
+      <button type="button" id="export">Export</button>
+      <button type="button" id="add" class="primary">Add rule</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <p id="status" role="status" hidden></p>
+
+  <main>
+    <section aria-labelledby="rules-heading">
+      <h2 id="rules-heading">Rules</h2>
+      <p class="hint">If two rules match overlapping text, the one higher in the list wins.</p>
+      <p id="empty" hidden>No rules yet. Add one to start linking.</p>
+      <ol id="rules"></ol>
+    </section>
+
+    <form id="editor" novalidate hidden aria-labelledby="editor-heading">
+      <h2 id="editor-heading">Add rule</h2>
+      <label for="name">Name</label>
+      <input id="name" autocomplete="off" aria-describedby="name-error">
+      <p class="error" id="name-error"></p>
+
+      <label for="pattern">Regex pattern</label>
+      <input id="pattern" class="mono" autocomplete="off" spellcheck="false"
+        placeholder="\bSURE-(\d+)\b" aria-describedby="pattern-error pattern-hint">
+      <p class="error" id="pattern-error"></p>
+      <p class="hint" id="pattern-hint">Case-sensitive JavaScript regex, without surrounding slashes.</p>
+
+      <label for="urlTemplate">URL template</label>
+      <input id="urlTemplate" class="mono" autocomplete="off" spellcheck="false"
+        placeholder="https://a.customize-link/SURE_{1}" aria-describedby="urlTemplate-error urlTemplate-hint">
+      <p class="error" id="urlTemplate-error"></p>
+      <p class="hint" id="urlTemplate-hint">{0} is the full match. {1}, {2}… are capture groups.</p>
+
+      <label for="domains">Domains, one per line</label>
+      <textarea id="domains" class="mono" rows="3" spellcheck="false"
+        placeholder="github.com" aria-describedby="domains-error domains-hint"></textarea>
+      <p class="error" id="domains-error"></p>
+      <p class="hint" id="domains-hint">github.com matches only that host. *.example.com also matches example.com.</p>
+
+      <div class="actions">
+        <button type="submit" class="primary">Save</button>
+        <button type="button" id="cancel">Cancel</button>
+      </div>
+    </form>
+
+    <section aria-labelledby="preview-heading">
+      <h2 id="preview-heading">Preview</h2>
+      <label for="sample">Sample text</label>
+      <textarea id="sample" rows="4" spellcheck="false">Fixes SURE-1234 and SURE-5678.</textarea>
+      <p class="hint" id="preview-note"></p>
+      <div id="preview"></div>
+      <ul id="preview-urls" class="mono"></ul>
+    </section>
+  </main>
+
+  <script src="../core/domains.js"></script>
+  <script src="../core/matcher.js"></script>
+  <script src="../core/rules.js"></script>
+  <script src="../store.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

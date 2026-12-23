@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Links of Truth",
+  "version": "0.1.0",
+  "description": "Turn text patterns into clickable links on the domains you choose. Links are added only in your browser.",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "optional_host_permissions": ["*://*/*"],
+  "background": { "service_worker": "src/background.js" },
+  "options_ui": { "page": "src/options/options.html", "open_in_tab": true },
+  "action": {
+    "default_title": "Links of Truth",
+    "default_popup": "src/popup/popup.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'"
+  }
+}

@@ -1,0 +1,9 @@
+:root { color-scheme: light dark; }
+[hidden] { display: none !important; }
+body { width: 260px; margin: 0; padding: 14px; font: 14px/1.45 system-ui, sans-serif; }
+p { margin: 0 0 10px; overflow-wrap: anywhere; }
+#host { font-weight: 600; }
+#note { opacity: 0.75; font-size: 13px; }
+label { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; cursor: pointer; }
+input { margin: 0; }
+button { width: 100%; padding: 6px; font: inherit; cursor: pointer; }
