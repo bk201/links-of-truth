@@ -45,7 +45,9 @@ is so that clicking it still works. A small link icon appears after it instead.
 
 Changes apply to newly loaded pages, so refresh open tabs after making one.
 
-The popup switches links on or off for the current hostname.
+The popup switches links on or off for the current hostname. It also lists the
+links found on the page, each one once. Only text that is loaded in the page
+when you open the popup is included.
 
 To turn links off for part of a site, such as one repository, add its address
 under **Skipped pages**, e.g. `https://github.com/owner/repo`. This covers every

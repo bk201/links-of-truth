@@ -1,9 +1,16 @@
 :root { color-scheme: light dark; }
 [hidden] { display: none !important; }
-body { width: 260px; margin: 0; padding: 14px; font: 14px/1.45 system-ui, sans-serif; }
+body { width: 300px; margin: 0; padding: 14px; font: 14px/1.45 system-ui, sans-serif; }
 p { margin: 0 0 10px; overflow-wrap: anywhere; }
 #host { font-weight: 600; }
 #note { opacity: 0.75; font-size: 13px; }
 label { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; cursor: pointer; }
 input { margin: 0; }
 button { width: 100%; padding: 6px; font: inherit; cursor: pointer; }
+h2 { margin: 0 0 4px; font-size: 13px; }
+ul { max-height: 280px; margin: 0 0 10px; padding: 0; overflow-y: auto; list-style: none; }
+li { padding: 5px 2px; border-top: 1px solid rgba(128, 128, 128, 0.35); }
+li a { color: LinkText; font-weight: 600; overflow-wrap: anywhere; }
+.count { margin-left: 6px; opacity: 0.75; font-size: 12px; }
+.url { overflow: hidden; opacity: 0.75; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+#more { opacity: 0.75; font-size: 12px; }

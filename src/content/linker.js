@@ -45,7 +45,7 @@
       this.skipped = false;
       this.records = new WeakMap(); // page text node -> { full, head, added }
       this.ownText = new WeakSet(); // text nodes created here
-      this.links = new WeakMap(); // <span> in the page -> <a> in its shadow root
+      this.links = new WeakMap(); // <span> in the page -> { link, text, url }
       this.roots = new Set(); // nodes waiting to be scanned
       this.texts = []; // text nodes waiting to be linked
       this.scheduled = false;
@@ -192,7 +192,7 @@
       link.style.textDecoration = 'underline dashed';
       link.style.textUnderlineOffset = '0.2em';
       link.append(document.createElement('slot'));
-      return this.createHost(link, this.createText(text));
+      return this.createHost({ link, text, url }, this.createText(text));
     }
 
     /** Returns an otherwise empty <span> showing a link icon, or null. */
@@ -219,7 +219,7 @@
       for (const type of PRESS_EVENTS) {
         link.addEventListener(type, (event) => event.stopPropagation(), { passive: true });
       }
-      return this.createHost(link);
+      return this.createHost({ link, text, url });
     }
 
     createAnchor(url) {
@@ -239,13 +239,32 @@
       return link;
     }
 
-    createHost(link, ...content) {
+    createHost(details, ...content) {
       const host = document.createElement('span');
       host.dataset.linksOfTruth = '';
       host.append(...content);
-      host.attachShadow({ mode: 'closed' }).append(link);
-      this.links.set(host, link);
+      host.attachShadow({ mode: 'closed' }).append(details.link);
+      this.links.set(host, details);
       return host;
+    }
+
+    /** Returns [<span>, details] for each link now in the page, in page order. */
+    currentLinks() {
+      return [...document.querySelectorAll('[data-links-of-truth]')]
+        .map((host) => [host, this.links.get(host)])
+        .filter(([, details]) => details); // missing if the page cloned the <span>
+    }
+
+    /** Returns the distinct links now in the page: { text, url, count }. */
+    listLinks() {
+      const found = new Map();
+      for (const [, { text, url }] of this.currentLinks()) {
+        const key = JSON.stringify([text, url]);
+        const entry = found.get(key) ?? { text, url, count: 0 };
+        entry.count++;
+        found.set(key, entry);
+      }
+      return [...found.values()];
     }
 
     // The browser itself can still see the addresses when it copies a selection,
@@ -255,9 +274,8 @@
       const selection = document.getSelection();
       if (!selection || selection.isCollapsed) return;
       const hidden = [];
-      for (const host of document.querySelectorAll('[data-links-of-truth]')) {
-        const link = this.links.get(host); // missing if the page cloned the <span>
-        if (!link || !selection.containsNode(host, true)) continue;
+      for (const [host, { link }] of this.currentLinks()) {
+        if (!selection.containsNode(host, true)) continue;
         hidden.push([link, link.getAttribute('href')]);
         link.removeAttribute('href');
       }

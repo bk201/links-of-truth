@@ -9,10 +9,16 @@
   <p id="host"></p>
   <label id="toggle-row" hidden><input type="checkbox" id="toggle"> Add links on this site</label>
   <p id="note" role="status"></p>
+  <section id="found" aria-labelledby="found-heading" hidden>
+    <h2 id="found-heading"></h2>
+    <ul id="links"></ul>
+    <p id="more" hidden></p>
+  </section>
   <button type="button" id="options">Manage rules</button>
 
   <script src="../core/domains.js"></script>
   <script src="../core/pages.js"></script>
+  <script src="../core/matcher.js"></script>
   <script src="../store.js"></script>
   <script src="popup.js"></script>
 </body>
